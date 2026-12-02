@@ -42,6 +42,16 @@ jobs:
           npm run build
           npm prune --omit=dev
 
+      # The VM takes SSH over Tailscale only (CAR-BNP-LLC/infra README, "Tailscale"). This runner joins
+      # the carbnp.com tailnet as an ephemeral tag:ci machine, which can reach the VM's port 22 and
+      # nothing else, and leaves when the job ends. DEPLOY_HOST is the VM's Tailscale name.
+      - name: Join the tailnet
+        uses: tailscale/github-action@v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
       - name: Set up SSH
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
